@@ -44,5 +44,5 @@ def create_pass_builder(tm, opt=2, loop_vectorize=False,
     pto.loop_vectorization = loop_vectorize
 
     # FIXME: Enabled from llvm 16
-    # pto.inlining_threshold = _inlining_threshold(opt)
+    pto.inlining_threshold = _inlining_threshold(opt)
     return llvm.create_pass_builder(tm, pto)

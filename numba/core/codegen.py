@@ -673,7 +673,7 @@ class CPUCodeLibrary(CodeLibrary):
         mpm_cheap, mpb_cheap =  self._codegen._module_pass_manager(
                                            loop_vectorize=self._codegen._loopvect,
                                            slp_vectorize=False,
-                                           opt=self._codegen._opt_level,
+                                           opt=3,
                                            cost="cheap")
 
         mpm_full, mpb_full = self._codegen._module_pass_manager()
@@ -734,6 +734,18 @@ class CPUCodeLibrary(CodeLibrary):
         assert isinstance(ir_module, llvmir.Module)
         ir = cgutils.normalize_ir_text(str(ir_module))
         ll_module = ll.parse_assembly(ir)
+
+        try:
+            defered_modules_list = getattr(ir_module, "defered_modules_to_linkin")
+        except AttributeError:
+            defered_modules_list = []
+        for defered_module in defered_modules_list:
+            if isinstance(defered_module, llvmir.Module):
+                ir = cgutils.normalize_ir_text(str(defered_module))
+                ll_module.link_in(ll.parse_assembly(ir))
+            elif isinstance(defered_module, ll.ModuleRef):
+                ll_module.link_in(defered_module)
+
         ll_module.name = ir_module.name
         ll_module.verify()
         self.add_llvm_module(ll_module)
